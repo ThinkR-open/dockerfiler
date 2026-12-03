@@ -112,10 +112,10 @@ before being interpolated into the generated directives.
 Dependencies listed in the \code{Remotes} field are resolved with
 \code{remotes::dev_package_deps()}, which queries GitHub when the
 Dockerfile is generated (set \code{GITHUB_PAT} locally for private
-repositories). GitHub remotes are installed with
+repositories). github.com remotes are installed with
 \code{remotes::install_github("<user>/<repo>@<sha>")}, pinned to the
-commit resolved at generation time; other remote types are left to
-the final \code{remotes::install_local()}.
+commit resolved at generation time; other remote types, GitHub
+Enterprise included, are left to the final \code{remotes::install_local()}.
 }
 \examples{
 \dontrun{

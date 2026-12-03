@@ -905,3 +905,54 @@ test_that("dock_from_desc accepts a version constraint in Enhances", {
     )
   })
 })
+
+test_that("dock_from_desc leaves a GitHub Enterprise remote to install_local", {
+  skip_if(is_rdevel, "skip on R-devel")
+  # The generated install_github() call carries no host, so it would
+  # look for the repo on github.com: a `github@<host>::` remote is left
+  # to the final install_local(), which reads the host from `Remotes`.
+  path <- file.path(tempfile(), "demo")
+  dir.create(path, recursive = TRUE)
+  on.exit(unlink(dirname(path), recursive = TRUE), add = TRUE)
+  writeLines(
+    c(
+      "Package: demo",
+      "Version: 0.0.1",
+      "Title: Demo",
+      "Description: Demo.",
+      "License: MIT",
+      "Imports:",
+      "    monpkg",
+      "Remotes:",
+      "    github@ghe.example.com::equipe/monpkg"
+    ),
+    file.path(path, "DESCRIPTION")
+  )
+  fake_pd <- data.frame(
+    package = "monpkg",
+    is_cran = FALSE,
+    installed = NA,
+    available = "3f03b11491ce3d6fc5601e210927eff73bf8e350",
+    stringsAsFactors = FALSE
+  )
+  fake_pd$remote <- list(
+    structure(
+      list(host = "ghe.example.com", username = "equipe", repo = "monpkg"),
+      class = c("github_remote", "remote")
+    )
+  )
+  withr::with_dir(path, {
+    my_dock <- testthat::with_mocked_bindings(
+      code = dock_from_desc(
+        "DESCRIPTION",
+        sysreqs = FALSE
+      ),
+      dev_package_deps = function(...) fake_pd,
+      .package = "remotes"
+    )
+  })
+  df <- paste(my_dock$Dockerfile, collapse = "\n")
+  expect_no_match(df, "install_github", fixed = TRUE)
+  expect_no_match(df, 'install_version("monpkg"', fixed = TRUE)
+  expect_match(df, "remotes::install_local(", fixed = TRUE)
+})

@@ -134,10 +134,10 @@ quote_not_na <- function(x){
 #' Dependencies listed in the `Remotes` field are resolved with
 #' `remotes::dev_package_deps()`, which queries GitHub when the
 #' Dockerfile is generated (set `GITHUB_PAT` locally for private
-#' repositories). GitHub remotes are installed with
+#' repositories). github.com remotes are installed with
 #' `remotes::install_github("<user>/<repo>@<sha>")`, pinned to the
-#' commit resolved at generation time; other remote types are left to
-#' the final `remotes::install_local()`.
+#' commit resolved at generation time; other remote types, GitHub
+#' Enterprise included, are left to the final `remotes::install_local()`.
 #'
 #' @export
 #' @rdname dockerfiles
@@ -367,16 +367,29 @@ dock_from_desc <- function(
   }
 
   if (length(packages_not_on_cran) > 0) {
-    # Only GitHub remotes get their own install_github() RUN. Other
-    # remote types (gitlab::, bioc::, url::, ...) are left to the final
-    # remotes::install_local(), which installs them from `Remotes`.
+    # Only github.com remotes get their own install_github() RUN: the
+    # generated call does not carry a host. Other remote types
+    # (gitlab::, bioc::, url::, ...) and GitHub Enterprise remotes
+    # (github@<host>::) are left to the final remotes::install_local(),
+    # which installs them from `Remotes`, host included.
     github_rows <- which(
       !remotes_deps$is_cran &
         vapply(
           remotes_deps$remote,
-          inherits,
-          logical(1),
-          "github_remote"
+          function(remote) {
+            inherits(
+              remote,
+              "github_remote"
+            ) &&
+              (
+                is.null(remote$host) ||
+                  identical(
+                    remote$host,
+                    "api.github.com"
+                  )
+              )
+          },
+          logical(1)
         )
     )
 

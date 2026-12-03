@@ -8,6 +8,17 @@
   `pak::pkg_sysreqs()` from the package itself as a `local::`
   reference, so pak reads the whole `DESCRIPTION`, `Remotes` included.
   Closes #122.
+- `dock_from_desc()` now installs a dependency listed in `Remotes` from
+  its remote: dependencies are resolved with
+  `remotes::dev_package_deps()`, which reads `Remotes`, so a GitHub
+  remote gets `remotes::install_github("<user>/<repo>@<sha>")` (pinned to
+  the commit resolved at generation time) instead of
+  `remotes::install_version(..., version = NA)`, which failed at
+  `docker build`. Other remote types, GitHub Enterprise remotes
+  (`github@<host>::`) included, are left to the final
+  `remotes::install_local()`. The GitHub remotes are validated before
+  being interpolated into the Dockerfile. Packages listed in `Enhances`
+  are no longer installed in the image. Closes #125.
 
 # dockerfiler 1.0.0
 

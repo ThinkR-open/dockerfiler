@@ -16,7 +16,8 @@
   `remotes::install_version(..., version = NA)`, which failed at
   `docker build`. Other remote types are left to the final
   `remotes::install_local()`. The GitHub remotes are validated before
-  being interpolated into the Dockerfile. Closes #125.
+  being interpolated into the Dockerfile. Packages listed in `Enhances`
+  are no longer installed in the image. Closes #125.
 
 # dockerfiler 1.0.0
 

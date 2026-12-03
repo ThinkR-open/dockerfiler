@@ -263,15 +263,13 @@ dock_from_desc <- function(
       "DESCRIPTION"
     )
   )
+  # `dependencies = TRUE` is Depends, Imports, LinkingTo and Suggests.
+  # Enhances is left out on purpose: remotes (>= 2.2.0) would parse that
+  # field as extra remotes and stop on a version constraint such as
+  # `pkg (>= 1.0)`.
   remotes_deps <- remotes::dev_package_deps(
     desc_dir,
-    dependencies = c(
-      "Depends",
-      "Imports",
-      "LinkingTo",
-      "Suggests",
-      "Enhances"
-    )
+    dependencies = TRUE
   )
   packages_on_cran <- intersect(
     remotes_deps$package[remotes_deps$is_cran],

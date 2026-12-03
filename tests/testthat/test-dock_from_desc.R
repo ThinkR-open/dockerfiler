@@ -872,3 +872,36 @@ test_that("dock_from_desc installs a dependency listed in Remotes from GitHub (#
   expect_match(df, 'remotes::install_github\\("hadley/emo@[0-9a-f]{40}"\\)')
   expect_no_match(df, 'install_version("emo"', fixed = TRUE)
 })
+
+test_that("dock_from_desc accepts a version constraint in Enhances", {
+  skip_if_offline()
+  skip_if(is_rdevel, "skip on R-devel")
+  # remotes (>= 2.2.0) parses any dependency field other than Depends,
+  # Imports, LinkingTo and Suggests as extra remotes, and stops on
+  # `jsonlite (>= 1.0)` if Enhances is passed to dev_package_deps().
+  path <- file.path(tempfile(), "demo")
+  dir.create(path, recursive = TRUE)
+  on.exit(unlink(dirname(path), recursive = TRUE), add = TRUE)
+  writeLines(
+    c(
+      "Package: demo",
+      "Version: 0.0.1",
+      "Title: Demo",
+      "Description: Demo.",
+      "License: MIT",
+      "Imports:",
+      "    glue",
+      "Enhances:",
+      "    jsonlite (>= 1.0)"
+    ),
+    file.path(path, "DESCRIPTION")
+  )
+  withr::with_dir(path, {
+    expect_no_error(
+      dock_from_desc(
+        "DESCRIPTION",
+        sysreqs = FALSE
+      )
+    )
+  })
+})

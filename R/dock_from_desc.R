@@ -131,6 +131,14 @@ quote_not_na <- function(x){
 #' `DESCRIPTION` and validated against the CRAN package-name grammar
 #' before being interpolated into the generated directives.
 #'
+#' Dependencies listed in the `Remotes` field are resolved with
+#' `remotes::dev_package_deps()`, which queries GitHub when the
+#' Dockerfile is generated (set `GITHUB_PAT` locally for private
+#' repositories). GitHub remotes are installed with
+#' `remotes::install_github("<user>/<repo>@<sha>")`, pinned to the
+#' commit resolved at generation time; other remote types are left to
+#' the final `remotes::install_local()`.
+#'
 #' @export
 #' @rdname dockerfiles
 #'
@@ -235,7 +243,36 @@ dock_from_desc <- function(
     )
   }
 
-  remotes_deps <- remotes::package_deps(packages)
+  # `remotes::dev_package_deps()` reads the `Remotes` field, so a
+  # dependency listed there comes back as a non-CRAN row (with its
+  # commit in `available`) instead of a CRAN package with no version.
+  # It expects a directory holding a file named `DESCRIPTION`.
+  desc_dir <- tempfile()
+  dir.create(desc_dir)
+  on.exit(
+    unlink(
+      desc_dir,
+      recursive = TRUE
+    ),
+    add = TRUE
+  )
+  file.copy(
+    path,
+    file.path(
+      desc_dir,
+      "DESCRIPTION"
+    )
+  )
+  remotes_deps <- remotes::dev_package_deps(
+    desc_dir,
+    dependencies = c(
+      "Depends",
+      "Imports",
+      "LinkingTo",
+      "Suggests",
+      "Enhances"
+    )
+  )
   packages_on_cran <- intersect(
     remotes_deps$package[remotes_deps$is_cran],
     packages
@@ -332,24 +369,63 @@ dock_from_desc <- function(
   }
 
   if (length(packages_not_on_cran) > 0) {
-    nn <- as.data.frame(
-      do.call(
-        rbind,
-        lapply(
-          remotes_deps$remote[!remotes_deps$is_cran],
-          function(.) {
-            .[c("repo", "username", "sha")]
-          }
+    # Only GitHub remotes get their own install_github() RUN. Other
+    # remote types (gitlab::, bioc::, url::, ...) are left to the final
+    # remotes::install_local(), which installs them from `Remotes`.
+    github_rows <- which(
+      !remotes_deps$is_cran &
+        vapply(
+          remotes_deps$remote,
+          inherits,
+          logical(1),
+          "github_remote"
         )
-      )
     )
 
-    nn <- sprintf(
-      "%s/%s@%s",
-      nn$username,
-      nn$repo,
-      nn$sha
+    nn <- vapply(
+      github_rows,
+      function(i) {
+        remote <- remotes_deps$remote[[i]]
+        # A package installed from GitHub carries its commit in `sha`;
+        # one listed in `Remotes` carries it in `available`.
+        sha <- remote$sha
+        if (is.null(sha)) {
+          sha <- remotes_deps$available[i]
+        }
+        sprintf(
+          "%s/%s@%s",
+          remote$username,
+          paste(
+            c(
+              remote$repo,
+              remote$subdir
+            ),
+            collapse = "/"
+          ),
+          sha
+        )
+      },
+      character(1)
     )
+
+    # `username`, `repo` and `subdir` come from the (possibly
+    # untrusted) `Remotes` field and are interpolated into the
+    # generated install_github() RUN: allow only GitHub name
+    # characters and a hex commit, so a crafted entry cannot inject
+    # an extra Dockerfile directive.
+    bad <- !grepl(
+      "^[A-Za-z0-9-]+/[A-Za-z0-9._/-]+@[0-9a-f]+$",
+      nn
+    )
+    if (any(bad)) {
+      stop(
+        "GitHub remotes must look like <user>/<repo>[/<subdir>]@<sha>, got: ",
+        paste(
+          deparse(nn[bad]),
+          collapse = ""
+        )
+      )
+    }
 
 
     pong <- mapply(

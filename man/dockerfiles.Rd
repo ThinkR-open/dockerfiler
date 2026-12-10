@@ -114,7 +114,8 @@ Dependencies listed in the \code{Remotes} field are resolved with
 Dockerfile is generated (set \code{GITHUB_PAT} locally for private
 repositories). github.com remotes are installed with
 \code{remotes::install_github("<user>/<repo>@<sha>")}, pinned to the
-commit resolved at generation time; other remote types, GitHub
+commit installed locally when the package is installed from GitHub,
+to the head of the remote otherwise; other remote types, GitHub
 Enterprise included, are left to the final \code{remotes::install_local()}.
 }
 \examples{

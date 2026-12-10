@@ -523,11 +523,14 @@ withr::with_dir(
       on.exit(unlink(desc_with_sr), add = TRUE)
 
       expect_message(
-        dock_from_desc(
-          path = file.path(".", desc_with_sr),
-          sysreqs = FALSE
+        expect_message(
+          dock_from_desc(
+            path = file.path(".", desc_with_sr),
+            sysreqs = FALSE
+          ),
+          "imagemagick, libcurl"
         ),
-        "imagemagick, libcurl"
+        "You might need to add extra sysreqs"
       )
     })
 
@@ -794,6 +797,85 @@ test_that("dock_from_desc installs a dependency listed in Remotes with install_g
     fixed = TRUE
   )
   expect_no_match(df, 'install_version("emo"', fixed = TRUE)
+})
+
+emo_head <- "3f03b11491ce3d6fc5601e210927eff73bf8e350"
+
+# Dockerfile of a package importing `emo` from `Remotes`, `installed`
+# being what `remotes::dev_package_deps()` reports as installed locally.
+emo_dockerfile <- function(installed) {
+  path <- withr::local_tempdir()
+  withr::local_dir(path)
+  writeLines(
+    c(
+      "Package: demo",
+      "Version: 0.0.1",
+      "Imports: emo"
+    ),
+    "DESCRIPTION"
+  )
+  fake_pd <- data.frame(
+    package = "emo",
+    is_cran = FALSE,
+    installed = installed,
+    available = emo_head,
+    stringsAsFactors = FALSE
+  )
+  fake_pd$remote <- list(
+    structure(
+      list(
+        username = "hadley",
+        repo = "emo"
+      ),
+      class = c(
+        "github_remote",
+        "remote"
+      )
+    )
+  )
+  testthat::local_mocked_bindings(
+    dev_package_deps = function(...) fake_pd,
+    .package = "remotes"
+  )
+  paste(
+    dock_from_desc(
+      "DESCRIPTION",
+      sysreqs = FALSE
+    )$Dockerfile,
+    collapse = "\n"
+  )
+}
+
+test_that("dock_from_desc pins the commit installed locally for a GitHub dependency listed in Remotes", {
+  skip_if(
+    is_rdevel,
+    "skip on R-devel"
+  )
+  installed <- "55deda6eb228a2b67769a2369817005a1de1f243"
+  expect_match(
+    emo_dockerfile(installed),
+    sprintf(
+      'remotes::install_github("hadley/emo@%s")',
+      installed
+    ),
+    fixed = TRUE
+  )
+})
+
+test_that("dock_from_desc pins the head of the remote when the dependency listed in Remotes is installed from CRAN", {
+  skip_if(
+    is_rdevel,
+    "skip on R-devel"
+  )
+  # `installed` is then a version number, not a commit.
+  expect_match(
+    emo_dockerfile("1.8.0"),
+    sprintf(
+      'remotes::install_github("hadley/emo@%s")',
+      emo_head
+    ),
+    fixed = TRUE
+  )
 })
 
 test_that("dock_from_desc rejects a GitHub remote carrying shell metacharacters", {

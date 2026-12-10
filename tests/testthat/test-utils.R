@@ -52,6 +52,7 @@ test_that(".validate_* helpers reject malformed inputs (type / length / NA guard
 
   # `NULL` is accepted by the validators that document a `NULL` default.
   expect_silent(dockerfiler:::.validate_AS(NULL))
+  expect_silent(dockerfiler:::.validate_repos(NULL))
   expect_silent(dockerfiler:::.validate_renv_version(NULL))
   expect_silent(dockerfiler:::.validate_renv_paths_cache(NULL))
 
@@ -74,4 +75,5 @@ test_that(".validate_* helpers reject malformed inputs (type / length / NA guard
   expect_error(dockerfiler:::.validate_renv_paths_cache("relative/path"), "renv_paths_cache")
   expect_error(dockerfiler:::.validate_pkg_names(c("ok", "1bad")), "package name")
   expect_silent(dockerfiler:::.validate_pkg_names(c("cli", "glue", "R.utils")))
+  expect_silent(dockerfiler:::.validate_AS("builder"))
 })

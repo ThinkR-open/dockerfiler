@@ -136,7 +136,8 @@ quote_not_na <- function(x){
 #' Dockerfile is generated (set `GITHUB_PAT` locally for private
 #' repositories). github.com remotes are installed with
 #' `remotes::install_github("<user>/<repo>@<sha>")`, pinned to the
-#' commit resolved at generation time; other remote types, GitHub
+#' commit installed locally when the package is installed from GitHub,
+#' to the head of the remote otherwise; other remote types, GitHub
 #' Enterprise included, are left to the final `remotes::install_local()`.
 #'
 #' @export
@@ -239,7 +240,7 @@ dock_from_desc <- function(
       )
     )
     message(
-      "Please check the created Dockerfile. \n You might needed to add extra sysreqs."
+      "Please check the created Dockerfile. \n You might need to add extra sysreqs."
     )
   }
 
@@ -397,11 +398,21 @@ dock_from_desc <- function(
       github_rows,
       function(i) {
         remote <- remotes_deps$remote[[i]]
-        # A package installed from GitHub carries its commit in `sha`;
-        # one listed in `Remotes` carries it in `available`.
+        # A package installed from GitHub carries its commit in `sha`.
+        # One listed in `Remotes` has no `sha`: `installed` is the
+        # commit installed locally (or a version number when installed
+        # from CRAN, or NA), `available` the head of the remote.
         sha <- remote$sha
         if (is.null(sha)) {
-          sha <- remotes_deps$available[i]
+          sha <- remotes_deps$installed[i]
+          if (
+            !grepl(
+              "^[0-9a-f]{40}$",
+              sha
+            )
+          ) {
+            sha <- remotes_deps$available[i]
+          }
         }
         sprintf(
           "%s/%s@%s",

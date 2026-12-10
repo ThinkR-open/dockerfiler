@@ -1,5 +1,29 @@
 # Changelog
 
+## dockerfiler 1.0.2
+
+### Bug fixes
+
+- [`dock_from_desc()`](https://github.com/ThinkR-open/dockerfiler/reference/dockerfiles.md)
+  now installs a dependency listed in `Remotes` from its remote:
+  dependencies are resolved with
+  [`remotes::dev_package_deps()`](https://remotes.r-lib.org/reference/package_deps.html),
+  which reads `Remotes`, so a GitHub remote gets
+  `remotes::install_github("<user>/<repo>@<sha>")` instead of
+  `remotes::install_version(..., version = NA)`, which failed at
+  `docker build`. The commit is the one installed locally when the
+  package is installed from GitHub, the head of the remote otherwise.
+  Other remote types, GitHub Enterprise remotes (`github@<host>::`)
+  included, are left to the final
+  [`remotes::install_local()`](https://remotes.r-lib.org/reference/install_local.html).
+  The GitHub remotes are validated before being interpolated into the
+  Dockerfile. Packages listed in `Enhances` are no longer installed in
+  the image. Closes
+  [\#125](https://github.com/ThinkR-open/dockerfiler/issues/125).
+- Fixed a typo in the message
+  [`dock_from_desc()`](https://github.com/ThinkR-open/dockerfiler/reference/dockerfiles.md)
+  prints when the `DESCRIPTION` has a `SystemRequirements` field.
+
 ## dockerfiler 1.0.1
 
 ### Bug fixes
@@ -10,8 +34,11 @@
   requirements are now computed by
   [`pak::pkg_sysreqs()`](https://pak.r-lib.org/reference/pkg_sysreqs.html)
   from the package itself as a `local::` reference, so pak reads the
-  whole `DESCRIPTION`, `Remotes` included. Closes
-  [\#122](https://github.com/ThinkR-open/dockerfiler/issues/122).
+  whole `DESCRIPTION`, `Remotes` included. As the package itself is now
+  part of pak’s resolution, its own `SystemRequirements` field is mapped
+  to Debian packages too
+  ([\#128](https://github.com/ThinkR-open/dockerfiler/issues/128)).
+  Closes [\#122](https://github.com/ThinkR-open/dockerfiler/issues/122).
 
 ## dockerfiler 1.0.0
 

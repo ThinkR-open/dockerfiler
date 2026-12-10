@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dockerfiler</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,11 +34,20 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.0.2" id="dockerfiler-102">dockerfiler 1.0.2<a class="anchor" aria-label="anchor" href="#dockerfiler-102"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-1-0-2">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-0-2"></a></h3>
+<ul><li>
+<code><a href="../reference/dockerfiles.html">dock_from_desc()</a></code> now installs a dependency listed in <code>Remotes</code> from its remote: dependencies are resolved with <code><a href="https://remotes.r-lib.org/reference/package_deps.html" class="external-link">remotes::dev_package_deps()</a></code>, which reads <code>Remotes</code>, so a GitHub remote gets <code>remotes::install_github("&lt;user&gt;/&lt;repo&gt;@&lt;sha&gt;")</code> instead of <code>remotes::install_version(..., version = NA)</code>, which failed at <code>docker build</code>. The commit is the one installed locally when the package is installed from GitHub, the head of the remote otherwise. Other remote types, GitHub Enterprise remotes (<code>github@&lt;host&gt;::</code>) included, are left to the final <code><a href="https://remotes.r-lib.org/reference/install_local.html" class="external-link">remotes::install_local()</a></code>. The GitHub remotes are validated before being interpolated into the Dockerfile. Packages listed in <code>Enhances</code> are no longer installed in the image. Closes <a href="https://github.com/ThinkR-open/dockerfiler/issues/125">#125</a>.</li>
+<li>Fixed a typo in the message <code><a href="../reference/dockerfiles.html">dock_from_desc()</a></code> prints when the <code>DESCRIPTION</code> has a <code>SystemRequirements</code> field.</li>
+</ul></div>
+</div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.0.1" id="dockerfiler-101">dockerfiler 1.0.1<a class="anchor" aria-label="anchor" href="#dockerfiler-101"></a></h2>
 <div class="section level3">
 <h3 id="bug-fixes-1-0-1">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-0-1"></a></h3>
 <ul><li>
-<code><a href="../reference/dockerfiles.html">dock_from_desc()</a></code> with <code>sysreqs = TRUE</code> no longer fails when the <code>DESCRIPTION</code> depends on a package that is not on CRAN but listed in <code>Remotes</code>. System requirements are now computed by <code><a href="https://pak.r-lib.org/reference/pkg_sysreqs.html" class="external-link">pak::pkg_sysreqs()</a></code> from the package itself as a <code>local::</code> reference, so pak reads the whole <code>DESCRIPTION</code>, <code>Remotes</code> included. Closes <a href="https://github.com/ThinkR-open/dockerfiler/issues/122">#122</a>.</li>
+<code><a href="../reference/dockerfiles.html">dock_from_desc()</a></code> with <code>sysreqs = TRUE</code> no longer fails when the <code>DESCRIPTION</code> depends on a package that is not on CRAN but listed in <code>Remotes</code>. System requirements are now computed by <code><a href="https://pak.r-lib.org/reference/pkg_sysreqs.html" class="external-link">pak::pkg_sysreqs()</a></code> from the package itself as a <code>local::</code> reference, so pak reads the whole <code>DESCRIPTION</code>, <code>Remotes</code> included. As the package itself is now part of pak’s resolution, its own <code>SystemRequirements</code> field is mapped to Debian packages too (<a href="https://github.com/ThinkR-open/dockerfiler/issues/128">#128</a>). Closes <a href="https://github.com/ThinkR-open/dockerfiler/issues/122">#122</a>.</li>
 </ul></div>
 </div>
     <div class="section level2">

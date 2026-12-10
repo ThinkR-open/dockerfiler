@@ -136,6 +136,16 @@ The package name and its dependency-field names are read from the
 `DESCRIPTION` and validated against the CRAN package-name grammar before
 being interpolated into the generated directives.
 
+Dependencies listed in the `Remotes` field are resolved with
+[`remotes::dev_package_deps()`](https://remotes.r-lib.org/reference/package_deps.html),
+which queries GitHub when the Dockerfile is generated (set `GITHUB_PAT`
+locally for private repositories). github.com remotes are installed with
+`remotes::install_github("<user>/<repo>@<sha>")`, pinned to the commit
+installed locally when the package is installed from GitHub, to the head
+of the remote otherwise; other remote types, GitHub Enterprise included,
+are left to the final
+[`remotes::install_local()`](https://remotes.r-lib.org/reference/install_local.html).
+
 ## Examples
 
 ``` r

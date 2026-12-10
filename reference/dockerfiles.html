@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dockerfiler</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -165,6 +165,14 @@ alongside the <code>DESCRIPTION</code>.</p></li>
 </ul><p>The package name and its dependency-field names are read from the
 <code>DESCRIPTION</code> and validated against the CRAN package-name grammar
 before being interpolated into the generated directives.</p>
+<p>Dependencies listed in the <code>Remotes</code> field are resolved with
+<code><a href="https://remotes.r-lib.org/reference/package_deps.html" class="external-link">remotes::dev_package_deps()</a></code>, which queries GitHub when the
+Dockerfile is generated (set <code>GITHUB_PAT</code> locally for private
+repositories). github.com remotes are installed with
+<code>remotes::install_github("&lt;user&gt;/&lt;repo&gt;@&lt;sha&gt;")</code>, pinned to the
+commit installed locally when the package is installed from GitHub,
+to the head of the remote otherwise; other remote types, GitHub
+Enterprise included, are left to the final <code><a href="https://remotes.r-lib.org/reference/install_local.html" class="external-link">remotes::install_local()</a></code>.</p>
     </div>
 
     <div class="section level2">

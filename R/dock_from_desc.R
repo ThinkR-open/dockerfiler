@@ -30,6 +30,26 @@ base_pkg_ <- c(
   "utils"
 )
 
+# Copies the DESCRIPTION at `path` as `<dir>/DESCRIPTION`.
+.copy_desc <- function(path, dir) {
+  if (
+    !file.copy(
+      path,
+      file.path(
+        dir,
+        "DESCRIPTION"
+      )
+    )
+  ) {
+    stop(
+      "could not copy ",
+      path,
+      " to ",
+      dir
+    )
+  }
+}
+
 # System requirements of the package described by the DESCRIPTION at
 # `path` and of its dependencies, Suggests included. Given the package
 # as a `local::` reference, pak reads the whole DESCRIPTION, `Remotes`
@@ -39,7 +59,10 @@ base_pkg_ <- c(
   pkg_dir <- tempfile()
   dir.create(pkg_dir)
   on.exit(unlink(pkg_dir, recursive = TRUE))
-  file.copy(path, file.path(pkg_dir, "DESCRIPTION"))
+  .copy_desc(
+    path,
+    pkg_dir
+  )
   raw_output <- pak::pkg_sysreqs(
     paste0("local::", pkg_dir),
     dependencies = TRUE,
@@ -240,7 +263,11 @@ dock_from_desc <- function(
       )
     )
     message(
-      "Please check the created Dockerfile. \n You might need to add extra sysreqs."
+      if (sysreqs) {
+        "The entries pak recognises are in the apt-get install line; pass the others with `extra_sysreqs`."
+      } else {
+        "Please check the created Dockerfile. \n You might need to add extra sysreqs."
+      }
     )
   }
 
@@ -257,12 +284,9 @@ dock_from_desc <- function(
     ),
     add = TRUE
   )
-  file.copy(
+  .copy_desc(
     path,
-    file.path(
-      desc_dir,
-      "DESCRIPTION"
-    )
+    desc_dir
   )
   # `dependencies = TRUE` is Depends, Imports, LinkingTo and Suggests.
   # Enhances is left out on purpose: remotes (>= 2.2.0) would parse that

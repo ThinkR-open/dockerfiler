@@ -32,8 +32,8 @@ reference:
 - title: "System requirements"
   desc: >
     Resolve and compact Debian/Ubuntu system dependencies for the
-    R packages your Dockerfile installs. Usually called internally
-    by the builders; exposed for advanced use.
+    R packages your Dockerfile installs, for advanced use. The
+    builders compute them on their own.
   contents:
   - get_sysreqs
   - compact_sysreqs

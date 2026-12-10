@@ -3,9 +3,17 @@
 #' This function retrieves information about the
 #' system requirements using the `pak::pkg_sysreqs()`.
 #'
-#' @param packages character vector. Packages names.
-#' @param batch_n numeric. Number of simultaneous packages to ask.
-#' @param quiet Boolean. If `TRUE` the function is quiet.
+#' `dock_from_desc()` does not use it: it computes the system
+#' requirements from the whole `DESCRIPTION`, `Remotes` included.
+#' `get_sysreqs()` only resolves packages available from the configured
+#' repositories (CRAN); for a package on GitHub or a local one, call
+#' `pak::pkg_sysreqs()` with a `<user>/<repo>` or `local::<path>`
+#' reference.
+#'
+#' @param packages character vector. Names of packages available from
+#'   the configured repositories (CRAN).
+#' @param batch_n Unused, kept for backward compatibility.
+#' @param quiet Unused, kept for backward compatibility.
 #'
 #' @importFrom utils download.file
 #' @importFrom jsonlite fromJSON

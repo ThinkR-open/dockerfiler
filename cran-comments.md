@@ -14,8 +14,9 @@
 
 ## Changes since 1.0.0
 
-Patch release: two bug fixes in `dock_from_desc()`, detailed in
-`NEWS.md`. Version 1.0.1 was only published on GitHub.
+Patch release: bug fixes in `dock_from_desc()` and documentation,
+detailed in `NEWS.md`. Versions 1.0.1 and 1.0.2 were only published on
+GitHub.
 
 * 1.0.1: `dock_from_desc(sysreqs = TRUE)` no longer fails when the
   `DESCRIPTION` depends on a package that is not on CRAN but listed in
@@ -24,6 +25,9 @@ Patch release: two bug fixes in `dock_from_desc()`, detailed in
   remote in the generated Dockerfile, instead of
   `remotes::install_version(..., version = NA)`, which failed at
   `docker build`.
+* 1.0.3: `dock_from_desc()` stops with an explicit error when it cannot
+  copy the `DESCRIPTION` to a temporary directory, and its message
+  about `SystemRequirements` is clarified; `?get_sysreqs` is updated.
 
 No exported function was added or removed, and no signature changed.
 

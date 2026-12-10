@@ -1,3 +1,22 @@
+# dockerfiler 1.0.2
+
+## Bug fixes
+
+- `dock_from_desc()` now installs a dependency listed in `Remotes` from
+  its remote: dependencies are resolved with
+  `remotes::dev_package_deps()`, which reads `Remotes`, so a GitHub
+  remote gets `remotes::install_github("<user>/<repo>@<sha>")` instead
+  of `remotes::install_version(..., version = NA)`, which failed at
+  `docker build`. The commit is the one installed locally when the
+  package is installed from GitHub, the head of the remote otherwise.
+  Other remote types, GitHub Enterprise remotes (`github@<host>::`)
+  included, are left to the final `remotes::install_local()`. The
+  GitHub remotes are validated before being interpolated into the
+  Dockerfile. Packages listed in `Enhances` are no longer installed in
+  the image. Closes #125.
+- Fixed a typo in the message `dock_from_desc()` prints when the
+  `DESCRIPTION` has a `SystemRequirements` field.
+
 # dockerfiler 1.0.1
 
 ## Bug fixes
@@ -7,18 +26,9 @@
   `Remotes`. System requirements are now computed by
   `pak::pkg_sysreqs()` from the package itself as a `local::`
   reference, so pak reads the whole `DESCRIPTION`, `Remotes` included.
+  As the package itself is now part of pak's resolution, its own
+  `SystemRequirements` field is mapped to Debian packages too (#128).
   Closes #122.
-- `dock_from_desc()` now installs a dependency listed in `Remotes` from
-  its remote: dependencies are resolved with
-  `remotes::dev_package_deps()`, which reads `Remotes`, so a GitHub
-  remote gets `remotes::install_github("<user>/<repo>@<sha>")` (pinned to
-  the commit resolved at generation time) instead of
-  `remotes::install_version(..., version = NA)`, which failed at
-  `docker build`. Other remote types, GitHub Enterprise remotes
-  (`github@<host>::`) included, are left to the final
-  `remotes::install_local()`. The GitHub remotes are validated before
-  being interpolated into the Dockerfile. Packages listed in `Enhances`
-  are no longer installed in the image. Closes #125.
 
 # dockerfiler 1.0.0
 

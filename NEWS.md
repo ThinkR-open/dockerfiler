@@ -1,3 +1,21 @@
+# dockerfiler 1.0.3
+
+## Bug fixes
+
+- `dock_from_desc()` stops with an explicit error when the
+  `DESCRIPTION` cannot be copied to a temporary directory, instead of
+  failing later with an unrelated pak or remotes error. Closes #129.
+- With `sysreqs = TRUE`, the message `dock_from_desc()` prints when the
+  `DESCRIPTION` has a `SystemRequirements` field now says that the
+  entries pak recognises are installed and that the others go in
+  `extra_sysreqs`. Closes #128.
+
+## Documentation
+
+- `?get_sysreqs` says that the function only resolves CRAN packages,
+  that `dock_from_desc()` no longer uses it, and that `quiet` and
+  `batch_n` are unused (#130).
+
 # dockerfiler 1.0.2
 
 ## Bug fixes

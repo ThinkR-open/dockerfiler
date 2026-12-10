@@ -7,11 +7,12 @@
 get_sysreqs(packages, quiet = TRUE, batch_n = 30)
 }
 \arguments{
-\item{packages}{character vector. Packages names.}
+\item{packages}{character vector. Names of packages available from
+the configured repositories (CRAN).}
 
-\item{quiet}{Boolean. If \code{TRUE} the function is quiet.}
+\item{quiet}{Unused, kept for backward compatibility.}
 
-\item{batch_n}{numeric. Number of simultaneous packages to ask.}
+\item{batch_n}{Unused, kept for backward compatibility.}
 }
 \value{
 A vector of system requirements.
@@ -19,6 +20,14 @@ A vector of system requirements.
 \description{
 This function retrieves information about the
 system requirements using the \code{pak::pkg_sysreqs()}.
+}
+\details{
+\code{dock_from_desc()} does not use it: it computes the system
+requirements from the whole \code{DESCRIPTION}, \code{Remotes} included.
+\code{get_sysreqs()} only resolves packages available from the configured
+repositories (CRAN); for a package on GitHub or a local one, call
+\code{pak::pkg_sysreqs()} with a \verb{<user>/<repo>} or \verb{local::<path>}
+reference.
 }
 \examples{
 \dontrun{

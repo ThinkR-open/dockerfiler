@@ -1038,3 +1038,66 @@ test_that("dock_from_desc leaves a GitHub Enterprise remote to install_local", {
   expect_no_match(df, 'install_version("monpkg"', fixed = TRUE)
   expect_match(df, "remotes::install_local(", fixed = TRUE)
 })
+
+test_that(".copy_desc stops when the DESCRIPTION cannot be copied", {
+  expect_error(
+    .copy_desc(
+      file.path(
+        tempfile(),
+        "DESCRIPTION"
+      ),
+      tempdir()
+    ),
+    "could not copy"
+  )
+})
+
+test_that("dock_from_desc(sysreqs = TRUE) says unrecognised SystemRequirements go in extra_sysreqs", {
+  skip_if(
+    is_rdevel,
+    "skip on R-devel"
+  )
+  path <- withr::local_tempdir()
+  withr::local_dir(path)
+  writeLines(
+    c(
+      "Package: demo",
+      "Version: 0.0.1",
+      "SystemRequirements: libxml2"
+    ),
+    "DESCRIPTION"
+  )
+  testthat::local_mocked_bindings(
+    .desc_sysreqs = function(...) "libxml2-dev"
+  )
+  expect_message(
+    dock_from_desc(
+      "DESCRIPTION",
+      sysreqs = TRUE
+    ),
+    "pass the others with `extra_sysreqs`"
+  )
+})
+
+test_that(".desc_sysreqs maps the package's own SystemRequirements", {
+  skip_on_cran()
+  skip_if_offline()
+  skip_if(
+    is_rdevel,
+    "skip on R-devel"
+  )
+  # pak::pkg_sysreqs() returns no system_packages on macOS CI hosts.
+  skip_on_os("mac")
+  path <- withr::local_tempfile()
+  writeLines(
+    c(
+      "Package: demo",
+      "Version: 0.0.1",
+      "SystemRequirements: libxml2"
+    ),
+    path
+  )
+  expect_true(
+    "libxml2-dev" %in% .desc_sysreqs(path)
+  )
+})

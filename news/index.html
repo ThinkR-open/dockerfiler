@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dockerfiler</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,6 +33,20 @@
       <small>Source: <a href="https://github.com/ThinkR-open/dockerfiler/blob/master/NEWS.md"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.0.3" id="dockerfiler-103">dockerfiler 1.0.3<a class="anchor" aria-label="anchor" href="#dockerfiler-103"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-1-0-3">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-0-3"></a></h3>
+<ul><li>
+<code><a href="../reference/dockerfiles.html">dock_from_desc()</a></code> stops with an explicit error when the <code>DESCRIPTION</code> cannot be copied to a temporary directory, instead of failing later with an unrelated pak or remotes error. Closes <a href="https://github.com/ThinkR-open/dockerfiler/issues/129">#129</a>.</li>
+<li>With <code>sysreqs = TRUE</code>, the message <code><a href="../reference/dockerfiles.html">dock_from_desc()</a></code> prints when the <code>DESCRIPTION</code> has a <code>SystemRequirements</code> field now says that the entries pak recognises are installed and that the others go in <code>extra_sysreqs</code>. Closes <a href="https://github.com/ThinkR-open/dockerfiler/issues/128">#128</a>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-1-0-3">Documentation<a class="anchor" aria-label="anchor" href="#documentation-1-0-3"></a></h3>
+<ul><li>
+<code><a href="../reference/get_sysreqs.html">?get_sysreqs</a></code> says that the function only resolves CRAN packages, that <code><a href="../reference/dockerfiles.html">dock_from_desc()</a></code> no longer uses it, and that <code>quiet</code> and <code>batch_n</code> are unused (<a href="https://github.com/ThinkR-open/dockerfiler/issues/130">#130</a>).</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.0.2" id="dockerfiler-102">dockerfiler 1.0.2<a class="anchor" aria-label="anchor" href="#dockerfiler-102"></a></h2>
 <div class="section level3">

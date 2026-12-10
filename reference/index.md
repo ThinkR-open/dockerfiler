@@ -38,8 +38,8 @@ inside a `RUN` directive.
 ## System requirements
 
 Resolve and compact Debian/Ubuntu system dependencies for the R packages
-your Dockerfile installs. Usually called internally by the builders;
-exposed for advanced use.
+your Dockerfile installs, for advanced use. The builders compute them on
+their own.
 
 - [`get_sysreqs()`](https://github.com/ThinkR-open/dockerfiler/reference/get_sysreqs.md)
   : Get system requirements

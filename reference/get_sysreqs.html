@@ -9,7 +9,7 @@ system requirements using the pak::pkg_sysreqs()."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">dockerfiler</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,20 +51,30 @@ system requirements using the <code><a href="https://pak.r-lib.org/reference/pkg
 
 
 <dl><dt id="arg-packages">packages<a class="anchor" aria-label="anchor" href="#arg-packages"></a></dt>
-<dd><p>character vector. Packages names.</p></dd>
+<dd><p>character vector. Names of packages available from
+the configured repositories (CRAN).</p></dd>
 
 
 <dt id="arg-quiet">quiet<a class="anchor" aria-label="anchor" href="#arg-quiet"></a></dt>
-<dd><p>Boolean. If <code>TRUE</code> the function is quiet.</p></dd>
+<dd><p>Unused, kept for backward compatibility.</p></dd>
 
 
 <dt id="arg-batch-n">batch_n<a class="anchor" aria-label="anchor" href="#arg-batch-n"></a></dt>
-<dd><p>numeric. Number of simultaneous packages to ask.</p></dd>
+<dd><p>Unused, kept for backward compatibility.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A vector of system requirements.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p><code><a href="dockerfiles.html">dock_from_desc()</a></code> does not use it: it computes the system
+requirements from the whole <code>DESCRIPTION</code>, <code>Remotes</code> included.
+<code>get_sysreqs()</code> only resolves packages available from the configured
+repositories (CRAN); for a package on GitHub or a local one, call
+<code><a href="https://pak.r-lib.org/reference/pkg_sysreqs.html" class="external-link">pak::pkg_sysreqs()</a></code> with a <code>&lt;user&gt;/&lt;repo&gt;</code> or <code>local::&lt;path&gt;</code>
+reference.</p>
     </div>
 
     <div class="section level2">

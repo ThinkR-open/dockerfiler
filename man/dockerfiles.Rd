@@ -108,6 +108,15 @@ alongside the \code{DESCRIPTION}.
 The package name and its dependency-field names are read from the
 \code{DESCRIPTION} and validated against the CRAN package-name grammar
 before being interpolated into the generated directives.
+
+Dependencies listed in the \code{Remotes} field are resolved with
+\code{remotes::dev_package_deps()}, which queries GitHub when the
+Dockerfile is generated (set \code{GITHUB_PAT} locally for private
+repositories). github.com remotes are installed with
+\code{remotes::install_github("<user>/<repo>@<sha>")}, pinned to the
+commit installed locally when the package is installed from GitHub,
+to the head of the remote otherwise; other remote types, GitHub
+Enterprise included, are left to the final \code{remotes::install_local()}.
 }
 \examples{
 \dontrun{

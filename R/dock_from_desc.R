@@ -77,6 +77,45 @@ quote_not_na <- function(x){
   x
 }
 
+# Warns at generation time when dependencies resolved as CRAN packages
+# are neither installed locally nor present in the CRAN index (for
+# example typos, GitHub-only packages omitted from `Remotes`, or
+# Bioconductor packages). Uses a warning rather than an error so offline
+# generation (where `available` is `NA` for every package) still works.
+.warn_missing_deps <- function(remotes_deps) {
+  req_cols <- c("package", "is_cran", "installed", "available")
+  if (!all(req_cols %in% names(remotes_deps))) {
+    return(invisible(NULL))
+  }
+  missing_pkgs <- sort(
+    unique(
+      remotes_deps$package[
+        which(
+          remotes_deps$is_cran &
+            is.na(remotes_deps$installed) &
+            is.na(remotes_deps$available)
+        )
+      ]
+    )
+  )
+  if (length(missing_pkgs) > 0L) {
+    warning(
+      sprintf(
+        paste0(
+          "Could not find the following %s locally or on CRAN: %s. ",
+          "The Docker build will fail unless non-CRAN packages are listed in ",
+          "`Remotes` or typos in DESCRIPTION are fixed ",
+          "(ignore this warning if generating offline)."
+        ),
+        if (length(missing_pkgs) == 1L) "dependency" else "dependencies",
+        paste(missing_pkgs, collapse = ", ")
+      ),
+      call. = FALSE
+    )
+  }
+  invisible(NULL)
+}
+
 
 
 
@@ -162,6 +201,10 @@ quote_not_na <- function(x){
 #' commit installed locally when the package is installed from GitHub,
 #' to the head of the remote otherwise; other remote types, GitHub
 #' Enterprise included, are left to the final `remotes::install_local()`.
+#' Dependencies resolved as CRAN packages that are neither installed
+#' locally nor found in the CRAN index trigger a warning at generation
+#' time naming the affected packages and suggesting `Remotes` (a warning
+#' rather than an error so offline generation continues to work).
 #'
 #' @export
 #' @rdname dockerfiles
@@ -296,6 +339,7 @@ dock_from_desc <- function(
     desc_dir,
     dependencies = TRUE
   )
+  .warn_missing_deps(remotes_deps)
   packages_on_cran <- intersect(
     remotes_deps$package[remotes_deps$is_cran],
     packages

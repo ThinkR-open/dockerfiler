@@ -117,6 +117,10 @@ repositories). github.com remotes are installed with
 commit installed locally when the package is installed from GitHub,
 to the head of the remote otherwise; other remote types, GitHub
 Enterprise included, are left to the final \code{remotes::install_local()}.
+Dependencies resolved as CRAN packages that are neither installed
+locally nor found in the CRAN index trigger a warning at generation
+time naming the affected packages and suggesting \code{Remotes} (a warning
+rather than an error so offline generation continues to work).
 }
 \examples{
 \dontrun{
